@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heyy Buddy: an assistant that sees what you see</title>
+<meta name="description" content="Look at something, say what you want, and Buddy gets it done. An AI assistant being built for the glasses you already own.">
+<meta property="og:title" content="Heyy Buddy">
+<meta property="og:description" content="Look at something, say what you want, and Buddy gets it done.">
+<meta property="og:url" content="https://heyybuddy.tech/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Gabarito;src:url(fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--lilac:#e4dcf7;--plum:#35103f;--marigold:#ffb81c;--white:#fffdfa;--leaf:#0f6b4a;--mauve:#6a4a75}
+*{box-sizing:border-box;margin:0}
+body{background:var(--lilac);color:var(--plum);font:400 1.125rem/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,.name,.say button{font-family:Gabarito,system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.5rem 0}
+.name{font-weight:800;font-size:1.4rem;text-decoration:none}
+h1{font-weight:800;font-size:clamp(2.3rem,6vw,4.7rem);line-height:.98;letter-spacing:-.025em;margin-top:clamp(1rem,4vw,2.5rem)}
+h1 span{white-space:nowrap}
+.lead{font-size:clamp(1.15rem,2vw,1.35rem);max-width:36ch;margin-top:1.25rem}
+.top{display:grid;grid-template-columns:1.75fr 1fr;gap:2rem;align-items:end}
+.ask{display:inline-block;background:var(--plum);color:var(--white);font-weight:650;text-decoration:none;padding:.8rem 1.4rem;border-radius:99px;margin-top:1.4rem}
+.ask:hover{background:#4d1b5a}
+
+/* the glasses */
+.glasses{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.75rem,5vw,4rem);margin-top:clamp(2.5rem,6vw,4rem)}
+.lens{position:relative;border:clamp(10px,1.5vw,17px) solid var(--plum);background:var(--white);aspect-ratio:1.24;overflow:hidden}
+.lens:first-of-type{border-radius:42% 46% 50% 48%/46% 44% 54% 56%}
+.lens:last-of-type{border-radius:46% 42% 48% 50%/44% 46% 56% 54%}
+.bridge{position:absolute;left:50%;top:27%;width:clamp(3rem,8vw,6.2rem);height:clamp(1.6rem,4vw,3.2rem);transform:translateX(-50%);border:solid var(--plum);border-width:clamp(10px,1.5vw,17px) 0 0;border-radius:50%}
+.clip{position:absolute;right:-.6rem;top:9%;width:clamp(34px,5vw,58px);aspect-ratio:1;background:var(--marigold);border:4px solid var(--plum);border-radius:30%;z-index:2}
+.clip::after{content:"";position:absolute;inset:24%;border-radius:50%;background:var(--plum);box-shadow:inset 0 0 0 3px var(--plum),inset .3em .3em 0 -.05em #8f6b9a}
+.scene{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+.scene.on{visibility:visible}
+.does{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:9% 13%;visibility:hidden}
+.does.on{visibility:visible}
+.does ul{list-style:none;padding:0;display:grid;gap:clamp(.35rem,1.1vw,.8rem);font-size:clamp(.82rem,1.75vw,1.2rem);line-height:1.3;font-weight:550}
+.does li{display:grid;grid-template-columns:1.35em 1fr;gap:.55em;align-items:start}
+.does svg{width:1.35em;height:1.35em}
+.does li:last-child{background:var(--marigold);margin:.2em -.8em 0;padding:.55em .8em;border-radius:.8em}
+.under{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.75rem,5vw,4rem);text-align:center;font-weight:600;margin-top:.8rem;color:var(--mauve)}
+.say{margin-top:2.2rem}
+.say p{font-weight:650;margin-bottom:.8rem}
+.say div{display:flex;flex-wrap:wrap;gap:.7rem}
+.say button{font-size:1.15rem;font-weight:600;text-align:left;color:var(--plum);background:transparent;border:2.5px solid var(--plum);border-radius:1.4rem 1.4rem 1.4rem .3rem;padding:.65rem 1.15rem;cursor:pointer}
+.say button:hover{background:#d5c9f1}
+.say button[aria-pressed=true]{background:var(--marigold)}
+
+section{padding-top:clamp(4rem,9vw,7rem)}
+h2{font-weight:750;font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.08;letter-spacing:-.015em;max-width:20ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;margin-top:2.2rem}
+.two h3{font-size:1.2rem;font-weight:700;padding-bottom:.7rem;border-bottom:3px solid var(--plum)}
+.two .soon h3{border-bottom-style:dashed}
+.two ul{list-style:none;padding:0}
+.two li{padding:.85rem 0;border-bottom:1px solid #b9a8cf}
+.rules{background:var(--plum);color:var(--white);margin-top:clamp(4rem,9vw,7rem);padding:clamp(3.2rem,7vw,5.5rem) 0}
+.rules h2{max-width:none}
+.rules dl{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem 3.5rem;margin-top:2.4rem}
+.rules dt{font-weight:700;font-size:1.25rem;color:var(--marigold)}
+.rules dd{margin:.3rem 0 0;max-width:42ch}
+.who p{max-width:58ch;margin-top:1.2rem}
+footer{padding:4rem 0 2.5rem;display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between;color:var(--mauve)}
+@media(max-width:760px){
+ .top,.two,.rules dl{grid-template-columns:1fr}
+ .top{gap:0}.two{gap:2.5rem}
+ .glasses{grid-template-columns:1fr;gap:2.6rem}
+ .bridge{top:50%;width:1.1rem;height:3.4rem;border-width:0;background:var(--plum);border-radius:0;transform:translate(-50%,-50%);z-index:-1}
+ .clip{right:.2rem;top:1%}
+ .under{display:none}
+ .does ul{font-size:clamp(.95rem,4.1vw,1.2rem)}
+}
+@media(prefers-reduced-motion:no-preference){.scene.on,.does.on{animation:look .28s ease-out}@keyframes look{from{clip-path:inset(48% 0)}to{clip-path:inset(0)}}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0f6b4a"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.6"/></symbol><symbol id="tap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#35103f" stroke-width="3"/><circle cx="12" cy="12" r="4" fill="#35103f"/></symbol></svg>
+<div class="wrap">
+<header><a class="name" href="#top">Heyy Buddy</a><a href="mailto:dev@heyybuddy.tech">dev@heyybuddy.tech</a></header>
+<main id="top">
+<div class="top">
+ <h1><span>Look at it.</span> <span>Say it.</span><br><span>It gets done.</span></h1>
+ <div><p class="lead">Buddy is an assistant that sees what you see, so you don't have to explain. We're building it for the glasses you already own.</p>
+ <a class="ask" href="mailto:dev@heyybuddy.tech?subject=I%20want%20to%20try%20Buddy">Ask to try it</a></div>
+</div>
+
+<div class="glasses">
+ <div class="lens" id="see">
+  <svg class="scene on" viewBox="0 0 400 322" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A laptop showing a spreadsheet with one wrong total">
+   <rect width="400" height="322" fill="#c9e3f2"/><rect y="250" width="400" height="72" fill="#b98352"/><rect x="62" y="52" width="276" height="196" rx="10" fill="#35103f"/><rect x="74" y="64" width="252" height="170" fill="#fff"/><rect x="74" y="64" width="252" height="26" fill="#0f6b4a"/><text x="86" y="82" font-family="Figtree" font-size="14" font-weight="650" fill="#fff">Hostel trip budget</text><g stroke="#cfc6da" stroke-width="1.5"><path d="M74 118h252M74 147h252M74 176h252M74 205h252M172 90v144M250 90v144"/></g><g font-family="Figtree" font-size="13" fill="#35103f"><text x="86" y="109">Name</text><text x="184" y="109">Paid</text><text x="262" y="109">Due</text><text x="86" y="138">Asha</text><text x="184" y="138">1,200</text><text x="262" y="138">300</text><text x="86" y="167">Kabir</text><text x="184" y="167">900</text><text x="262" y="167">600</text><text x="86" y="196">Meera</text><text x="184" y="196">1,500</text><text x="262" y="196">0</text><text x="86" y="225" font-weight="700">Total</text></g><rect x="173" y="206" width="76" height="27" fill="#ffd3cf"/><text x="184" y="225" font-family="Figtree" font-size="13" font-weight="700" fill="#b3261e">#REF!</text><path d="M38 248h324l16 20H22z" fill="#54305f"/>
+  </svg>
+  <svg class="scene" viewBox="0 0 400 322" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A chopping board with chicken pieces, next to a bowl of marinade">
+   <rect width="400" height="322" fill="#f6dfa6"/><g fill="#eccb7c"><path d="M0 0h98v98H0zM102 0h98v98h-98zM204 0h98v98h-98zM306 0h94v98h-94z"/></g><rect y="102" width="400" height="220" fill="#7fa7a0"/><rect x="42" y="142" width="214" height="134" rx="16" fill="#c98d55"/><circle cx="64" cy="209" r="7" fill="#7fa7a0"/><g fill="#f7b8a8" stroke="#e08f7e" stroke-width="3"><path d="M92 176q22-20 44-4 8 20-14 30-30 4-30-26zM148 170q26-14 44 6 2 22-22 26-26-4-22-32zM106 226q18-16 42-4 10 18-10 30-32 4-32-26zM168 220q24-12 42 6 0 22-24 24-22-6-18-30z"/></g><ellipse cx="322" cy="184" rx="58" ry="20" fill="#fffdfa"/><path d="M264 184q6 62 58 62t58-62z" fill="#e4dcf7"/><ellipse cx="322" cy="184" rx="48" ry="14" fill="#d8501f"/><g fill="#0f6b4a"><circle cx="308" cy="182" r="3"/><circle cx="330" cy="188" r="3"/><circle cx="341" cy="180" r="3"/></g><path d="M232 118l64-14 6 12-62 20z" fill="#dfe7ea"/><path d="M296 104l40-8 5 12-39 8z" fill="#35103f"/>
+  </svg>
+  <svg class="scene" viewBox="0 0 400 322" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your suitcase on an airport baggage belt">
+   <rect width="400" height="322" fill="#dfe3ea"/><rect y="36" width="400" height="52" fill="#35103f"/><text x="34" y="70" font-family="Figtree" font-size="22" font-weight="700" fill="#ffb81c">Baggage 4</text><text x="222" y="70" font-family="Figtree" font-size="22" font-weight="600" fill="#fff">From Goa</text><rect y="216" width="400" height="64" fill="#3f3b48"/><g stroke="#6b6676" stroke-width="4"><path d="M40 216l-18 64M100 216l-18 64M160 216l-18 64M220 216l-18 64M280 216l-18 64M340 216l-18 64M400 216l-18 64"/></g><rect y="280" width="400" height="42" fill="#b9bfca"/><rect x="22" y="152" width="74" height="78" rx="8" fill="#6b8fb3"/><path d="M44 152v-14h30v14" fill="none" stroke="#35103f" stroke-width="6"/><rect x="152" y="112" width="112" height="126" rx="14" fill="#d8501f"/><path d="M180 112v-22h56v22" fill="none" stroke="#35103f" stroke-width="8"/><path d="M178 126v98M208 126v98M238 126v98" stroke="#b03d12" stroke-width="5"/><rect x="246" y="140" width="34" height="20" rx="4" fill="#fffdfa" transform="rotate(18 246 140)"/><rect x="318" y="166" width="66" height="64" rx="8" fill="#0f6b4a"/>
+  </svg>
+ </div>
+ <span class="bridge" aria-hidden="true"></span>
+ <div class="lens" id="do" aria-live="polite">
+  <div class="does on"><ul><li><svg><use href="#ok"/></svg>Reads the name and opens the real sheet</li><li><svg><use href="#ok"/></svg>Fixes the broken total</li><li><svg><use href="#ok"/></svg>Writes to Asha and Kabir about what's due</li><li><svg><use href="#tap"/></svg>Waits for your tap to send</li></ul></div>
+  <div class="does"><ul><li><svg><use href="#ok"/></svg>Sees the chicken is cut</li><li><svg><use href="#ok"/></svg>Tells you the marinade goes on next</li><li><svg><use href="#ok"/></svg>Starts a 30 minute timer</li><li><svg><use href="#tap"/></svg>Asks if it should order more curd</li></ul></div>
+  <div class="does"><ul><li><svg><use href="#ok"/></svg>Sees you have your bag</li><li><svg><use href="#ok"/></svg>Checks the cab price to home</li><li><svg><use href="#ok"/></svg>Finds the right pickup gate</li><li><svg><use href="#tap"/></svg>Books when you tap yes</li></ul></div>
+ </div>
+ <span class="clip" aria-hidden="true"></span>
+</div>
+<div class="under" aria-hidden="true"><span>What you see</span><span>What Buddy does</span></div>
+<div class="say"><p>Pick something to say. These show what we're building towards.</p><div>
+ <button aria-pressed="true">Fix this sheet and tell everyone what they owe</button>
+ <button aria-pressed="false">What's next?</button>
+ <button aria-pressed="false">Get me home</button></div></div>
+
+<section><h2>What works now, and what doesn't yet</h2>
+<div class="two">
+ <div><h3>In our prototype today</h3><ul><li>Text it, send a voice note, or send a photo</li><li>Reads your mail and calendar, and drafts replies</li><li>Uses websites and runs jobs on your computer</li><li>Keeps watch and tells you when something changes</li><li>Remembers what you've told it</li></ul></div>
+ <div class="soon"><h3>What we're building next</h3><ul><li>A small camera that clips on to your own glasses</li><li>Talking back to you, hands-free</li><li>Knowing which step you're on while you work</li><li>Running all day without your computer</li></ul></div>
+</div></section>
+</main>
+</div>
+
+<div class="rules"><div class="wrap"><h2>It works for you, so you decide</h2>
+<dl><div><dt>It asks before it matters</dt><dd>Sending, booking and paying wait for your tap. Saying yes out loud isn't enough, because it could mishear you.</dd></div>
+<div><dt>It has a spending limit</dt><dd>You set the most it can spend on one order and in one day.</dd></div>
+<div><dt>It never sees your passwords</dt><dd>It can sign in with a login you saved, but the password is kept out of the AI's reach.</dd></div>
+<div><dt>It will look only when you ask</dt><dd>The camera is being designed to stay off until you call it. Nobody around you signed up to be filmed.</dd></div></dl></div></div>
+
+<div class="wrap"><section class="who"><h2>Who's behind it</h2><p>Heyy Buddy is an early project by <a href="https://github.com/Dev-Satish-02">Dev Satish</a>, a student in India. The idea is simple: you shouldn't have to tell an assistant which sheet you mean when it's already open in front of you.</p><p>We're looking for a few people to try it and tell us where it fails.</p><a class="ask" href="mailto:dev@heyybuddy.tech?subject=I%20want%20to%20try%20Buddy">Ask to try it</a></section>
+<footer><span>Heyy Buddy, 2026</span><span>This site has no cookies or tracking.</span></footer></div>
+<script>
+const b=[...document.querySelectorAll('.say button')],s=document.querySelectorAll('.scene'),d=document.querySelectorAll('.does');
+b.forEach((x,i)=>x.addEventListener('click',()=>{b.forEach((y,j)=>{y.setAttribute('aria-pressed',i===j);s[j].classList.toggle('on',i===j);d[j].classList.toggle('on',i===j)})}));
+</script>
+</body></html>
