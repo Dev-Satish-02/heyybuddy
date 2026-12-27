@@ -122,8 +122,6 @@ footer{padding:4rem 0 2.5rem;border-top:1px solid var(--line);margin-top:4rem}
 .legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:3rem;font:500 .78rem var(--mono);color:var(--mute)}
 /* doc pages */
 .doc{width:min(44rem,100% - 2.5rem);margin:3rem auto 2rem}.doc h1{font-size:clamp(2.4rem,6vw,3.6rem);margin-bottom:.5rem}.doc h2{font-size:1.5rem;margin:2.4rem 0 .5rem}.doc p,.doc li{margin-top:.7rem}.doc ul{padding-left:1.2rem}.doc a{text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
-/* reveal */
-.js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}.js .rv.in{opacity:1;transform:none}
 @media(max-width:960px){.flow.three{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.hero .wrap,.trust,.hood{grid-template-columns:1fr}.phone{transform:none}.bento .card,.card.w5,.card.w6,.card.w7{grid-column:span 6}.flow{grid-template-columns:1fr 1fr}.flow li::after,.flow li::before{display:none!important}.fgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.nav nav a:not(.btn){display:none}.bento .card,.card.w5,.card.w6,.card.w7{grid-column:span 12}.flow,.trust dl{grid-template-columns:1fr}.proof span{display:block;margin:.3rem 0 0!important}.cta .btn{flex:1 1 auto;justify-content:center}.screen{height:31rem}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.typing{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.typing{display:none}}
