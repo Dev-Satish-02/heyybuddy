@@ -5,14 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heyy Buddy: an assistant that sees what you see</title>
 <meta name="description" content="Look at something, say what you want, and Buddy gets it done. An AI assistant being built for the glasses you already own.">
-<meta property="og:title" content="Heyy Buddy">
-<meta property="og:description" content="Look at something, say what you want, and Buddy gets it done.">
+<meta name="theme-color" content="#e4dcf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a0c20" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://heyybuddy.tech/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Heyy Buddy">
+<meta property="og:title" content="Heyy Buddy: an assistant you text, that gets things done">
+<meta property="og:description" content="Look at something, say what you want, and Buddy gets it done. Email, calendar, research, bookings and more, always with your tap before anything matters.">
 <meta property="og:url" content="https://heyybuddy.tech/">
+<meta property="og:image" content="https://heyybuddy.tech/og.png">
+<meta property="og:image:alt" content="Heyy Buddy: look at it, say it, it gets done">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:Gabarito;src:url(fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{--lilac:#e4dcf7;--plum:#35103f;--marigold:#ffb81c;--white:#fffdfa;--leaf:#0f6b4a;--mauve:#6a4a75}
+:root{--lilac:#e4dcf7;--plum:#35103f;--marigold:#ffb81c;--white:#fffdfa;--leaf:#0f6b4a;--mauve:#6a4a75;--hover:#4d1b5a;--soft:#d5c9f1;--line:#b9a8cf;--card:#f1ebfc;--panel:#35103f;--panel-ink:#fffdfa;--onmarigold:#35103f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--lilac:#1a0c20;--plum:#f0e7fb;--white:#2a1433;--mauve:#b9a3c6;--hover:#fff;--soft:#3a1d47;--line:#4a2d58;--card:#25122d;--panel:#2f1539;--panel-ink:#fffdfa;--onmarigold:#35103f;--leaf:#4ad199;color-scheme:dark}}
+html{scroll-behavior:smooth}
 *{box-sizing:border-box;margin:0}
 body{background:var(--lilac);color:var(--plum);font:400 1.125rem/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,.name,.say button{font-family:Gabarito,system-ui,sans-serif}
@@ -20,13 +31,15 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--plum);outline-offset:3px;border-radius:6px}
 .wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.5rem 0}
+nav{display:flex;gap:1.4rem;font-weight:600;font-size:1rem}nav a{text-decoration:none;padding:.3rem 0;border-bottom:2px solid transparent}nav a:hover{border-bottom-color:var(--marigold)}
+.skip{position:absolute;left:-999px;top:.5rem;background:var(--plum);color:var(--lilac);padding:.6rem 1rem;border-radius:8px;z-index:9}.skip:focus{left:.5rem}
 .name{font-weight:800;font-size:1.4rem;text-decoration:none}
 h1{font-weight:800;font-size:clamp(2.3rem,6vw,4.7rem);line-height:.98;letter-spacing:-.025em;margin-top:clamp(1rem,4vw,2.5rem)}
 h1 span{white-space:nowrap}
 .lead{font-size:clamp(1.15rem,2vw,1.35rem);max-width:36ch;margin-top:1.25rem}
 .top{display:grid;grid-template-columns:1.75fr 1fr;gap:2rem;align-items:end}
-.ask{display:inline-block;background:var(--plum);color:var(--white);font-weight:650;text-decoration:none;padding:.8rem 1.4rem;border-radius:99px;margin-top:1.4rem}
-.ask:hover{background:#4d1b5a}
+.ask{display:inline-block;background:var(--plum);color:var(--lilac);font-weight:650;text-decoration:none;padding:.8rem 1.4rem;border-radius:99px;margin-top:1.4rem}
+.ask:hover{background:var(--hover)}.ask.ghost{background:transparent;color:var(--plum);box-shadow:inset 0 0 0 2.5px var(--plum)}.ask.ghost:hover{background:var(--soft)}
 
 /* the glasses */
 .glasses{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.75rem,5vw,4rem);margin-top:clamp(2.5rem,6vw,4rem)}
@@ -43,14 +56,14 @@ h1 span{white-space:nowrap}
 .does ul{list-style:none;padding:0;display:grid;gap:clamp(.35rem,1.1vw,.8rem);font-size:clamp(.82rem,1.75vw,1.2rem);line-height:1.3;font-weight:550}
 .does li{display:grid;grid-template-columns:1.35em 1fr;gap:.55em;align-items:start}
 .does svg{width:1.35em;height:1.35em}
-.does li:last-child{background:var(--marigold);margin:.2em -.8em 0;padding:.55em .8em;border-radius:.8em}
+.does li:last-child{background:var(--marigold);color:var(--onmarigold);margin:.2em -.8em 0;padding:.55em .8em;border-radius:.8em}
 .under{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.75rem,5vw,4rem);text-align:center;font-weight:600;margin-top:.8rem;color:var(--mauve)}
 .say{margin-top:2.2rem}
 .say p{font-weight:650;margin-bottom:.8rem}
 .say div{display:flex;flex-wrap:wrap;gap:.7rem}
 .say button{font-size:1.15rem;font-weight:600;text-align:left;color:var(--plum);background:transparent;border:2.5px solid var(--plum);border-radius:1.4rem 1.4rem 1.4rem .3rem;padding:.65rem 1.15rem;cursor:pointer}
-.say button:hover{background:#d5c9f1}
-.say button[aria-pressed=true]{background:var(--marigold)}
+.say button:hover{background:var(--soft)}
+.say button[aria-pressed=true]{background:var(--marigold);color:var(--onmarigold);border-color:var(--marigold)}
 
 section{padding-top:clamp(4rem,9vw,7rem)}
 h2{font-weight:750;font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.08;letter-spacing:-.015em;max-width:20ch}
@@ -58,13 +71,70 @@ h2{font-weight:750;font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.08;letter-sp
 .two h3{font-size:1.2rem;font-weight:700;padding-bottom:.7rem;border-bottom:3px solid var(--plum)}
 .two .soon h3{border-bottom-style:dashed}
 .two ul{list-style:none;padding:0}
-.two li{padding:.85rem 0;border-bottom:1px solid #b9a8cf}
-.rules{background:var(--plum);color:var(--white);margin-top:clamp(4rem,9vw,7rem);padding:clamp(3.2rem,7vw,5.5rem) 0}
+.two li{padding:.85rem 0;border-bottom:1px solid var(--line)}
+.rules{background:var(--panel);color:var(--panel-ink);margin-top:clamp(4rem,9vw,7rem);padding:clamp(3.2rem,7vw,5.5rem) 0}
 .rules h2{max-width:none}
 .rules dl{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem 3.5rem;margin-top:2.4rem}
 .rules dt{font-weight:700;font-size:1.25rem;color:var(--marigold)}
 .rules dd{margin:.3rem 0 0;max-width:42ch}
 .who p{max-width:58ch;margin-top:1.2rem}
+.eyebrow{font-weight:700;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mauve);margin-bottom:.8rem}
+.sub{max-width:52ch;margin-top:1rem;color:var(--mauve)}
+
+/* what it can do */
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16.5rem),1fr));gap:1rem;margin-top:2.2rem;list-style:none;padding:0}
+.cap{background:var(--card);border-radius:1.2rem;padding:1.3rem 1.3rem 1.2rem;display:flex;flex-direction:column;gap:.55rem;transition:transform .2s,box-shadow .2s}
+.cap:hover{transform:translateY(-3px);box-shadow:0 10px 26px -14px var(--plum)}
+.cap .ic{width:2.5rem;height:2.5rem;border-radius:.8rem;background:var(--marigold);color:#35103f;display:grid;place-items:center}
+.cap .ic svg{width:1.4rem;height:1.4rem}
+.cap h3{font:700 1.2rem/1.2 Gabarito,system-ui,sans-serif}
+.cap p{font-size:1rem;line-height:1.45}
+.cap q{display:block;margin-top:auto;padding-top:.4rem;font-size:.95rem;font-style:normal;font-weight:600;color:var(--mauve)}
+.cap q::before{content:"\201C"}.cap q::after{content:"\201D"}
+
+/* telegram mock */
+.demo{display:grid;grid-template-columns:1fr minmax(0,26rem);gap:clamp(2rem,6vw,5rem);align-items:center}
+.phone{background:var(--white);border:clamp(8px,1.2vw,12px) solid var(--plum);border-radius:2.2rem;overflow:hidden;box-shadow:0 24px 50px -24px #35103f}
+.bar{display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;background:var(--plum);color:var(--lilac)}
+.bar i{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--marigold);display:grid;place-items:center;font:800 1rem Gabarito,sans-serif;font-style:normal;color:#35103f}
+.bar b{font:700 1rem Gabarito,sans-serif;display:block;line-height:1.1}.bar small{font-size:.75rem;opacity:.75}
+.chat{display:flex;flex-direction:column;gap:.55rem;padding:1rem .85rem 1.2rem;min-height:30rem;font-size:.97rem;line-height:1.4}
+.m{max-width:84%;padding:.55rem .8rem;border-radius:1.1rem}
+.m.me{align-self:flex-end;background:var(--marigold);color:#35103f;border-bottom-right-radius:.3rem}
+.m.bd{align-self:flex-start;background:var(--soft);border-bottom-left-radius:.3rem}
+.m small{display:block;margin-top:.2rem;font-size:.72rem;opacity:.6}
+.m .tap{display:inline-block;margin-top:.45rem;font-weight:700;font-size:.88rem;border:2px solid var(--plum);border-radius:99px;padding:.15rem .8rem}
+.chat .m{opacity:0;transform:translateY(8px)}
+.chat.go .m{opacity:1;transform:none;transition:opacity .4s,transform .4s;transition-delay:calc(var(--i)*.9s)}
+.no-js .chat .m,.chat.static .m{opacity:1;transform:none}
+.demo h2{max-width:14ch}
+.demo .pts{list-style:none;padding:0;margin-top:1.4rem;display:grid;gap:.7rem}
+.demo .pts li{display:grid;grid-template-columns:1.4rem 1fr;gap:.6rem}
+.demo .pts svg{width:1.4rem;height:1.4rem;margin-top:.15rem}
+
+/* how it works */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:2.4rem;list-style:none;padding:0;counter-reset:f}
+.flow li{position:relative;padding:0 1.1rem 0 0}
+.flow li:not(:last-child)::after{content:"";position:absolute;top:1.6rem;left:3.7rem;right:.4rem;border-top:3px dashed var(--marigold)}
+.flow .n{width:3.2rem;height:3.2rem;border-radius:50%;background:var(--plum);color:var(--lilac);display:grid;place-items:center;font:800 1.3rem Gabarito,sans-serif;position:relative;z-index:1}
+.flow h3{font:700 1.2rem Gabarito,sans-serif;margin:.9rem 0 .3rem}
+.flow p{font-size:1rem;line-height:1.45;max-width:24ch}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.8rem}
+.tools span{border:2px solid var(--line);border-radius:99px;padding:.25rem .9rem;font-weight:600;font-size:.95rem}
+
+/* guardrail extras + links */
+.rules dt{display:flex;gap:.6rem;align-items:center}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin-top:2rem}
+.links a{display:block;background:var(--card);border-radius:1.2rem;padding:1.2rem 1.3rem;text-decoration:none;transition:transform .2s}
+.links a:hover{transform:translateY(-3px)}
+.links b{display:block;font:700 1.15rem Gabarito,sans-serif}.links span{font-size:.95rem;color:var(--mauve)}
+.links a::after{content:" \2197";font-weight:700}
+.reveal{opacity:0;transform:translateY(14px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .6s,transform .6s}
+.no-js .reveal{opacity:1;transform:none}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr;gap:2rem 1rem}.flow li:nth-child(2)::after,.flow li:last-child::after{display:none}.demo{grid-template-columns:1fr}}
+@media(max-width:560px){nav a:not(.keep){display:none}.flow{grid-template-columns:1fr}.flow li::after{display:none}.chat{min-height:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chat .m,.reveal{opacity:1!important;transform:none!important;transition:none!important}.cap,.links a{transition:none}}
 footer{padding:4rem 0 2.5rem;display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between;color:var(--mauve)}
 @media(max-width:760px){
  .top,.two,.rules dl{grid-template-columns:1fr}
@@ -79,9 +149,10 @@ footer{padding:4rem 0 2.5rem;display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0f6b4a"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.6"/></symbol><symbol id="tap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#35103f" stroke-width="3"/><circle cx="12" cy="12" r="4" fill="#35103f"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0f6b4a"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.6"/></symbol><symbol id="tap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" style="stroke:var(--plum)" stroke-width="3"/><circle cx="12" cy="12" r="4" style="fill:var(--plum)"/></symbol></svg>
+<a class="skip" href="#top">Skip to content</a>
 <div class="wrap">
-<header><a class="name" href="#top">Heyy Buddy</a><a href="mailto:dev@heyybuddy.tech">dev@heyybuddy.tech</a></header>
+<header><a class="name" href="#top">Heyy Buddy</a><nav aria-label="Main"><a href="#can">What it does</a><a href="#chat">See it work</a><a href="#how">How it works</a><a href="#rules">Guardrails</a><a class="keep" href="mailto:dev@heyybuddy.tech?subject=I%20want%20to%20try%20Buddy">Try it</a></nav></header>
 <main id="top">
 <div class="top">
  <h1><span>Look at it.</span> <span>Say it.</span><br><span>It gets done.</span></h1>
@@ -123,16 +194,53 @@ footer{padding:4rem 0 2.5rem;display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-
 </main>
 </div>
 
-<div class="rules"><div class="wrap"><h2>It works for you, so you decide</h2>
+<div class="wrap">
+<section id="can"><p class="eyebrow">What Buddy can do</p><h2>Text it like a friend who has your logins</h2>
+<p class="sub">You message Buddy on Telegram, by text or voice. It does the legwork and asks before anything that matters.</p>
+<ul class="caps"><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z M3 7l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Email, drafted for you</h3><p>Finds the thread, writes the reply in your voice and saves it as a draft. It sends only when you say so.</p><q>Reply to the recruiter and say 19 Jan works</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Calendar</h3><p>Checks what is coming up, finds a free slot and adds events.</p><q>Add the NEST abstract deadline on 31 Jan</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z M10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Reminders and routines</h3><p>One-off nudges, or something every morning without you asking.</p><q>Every day at 8, send me new placement mails</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span><h3>Keeps watch</h3><p>Tells you when a reply lands or a page changes, so you stop refreshing.</p><q>Tell me if HiLabs replies</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4"/></svg></span><h3>Research with links</h3><p>Reads around the web and comes back with sources you can open.</p><q>Find 5 labs working on ML potentials, with links</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h18v12H3z M9 8V5h6v3 M3 13h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Internship finder</h3><p>Matches openings to your resume and skips ones it has already shown you.</p><q>Find AI or product internships for summer</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><h3>Does things on websites</h3><p>Signs in, fills forms and checks a status. Hands over for CAPTCHAs and payments.</p><q>Check my application status on the portal</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 15l2-6h12l2 6v4h-3v-2H7v2H4z M6 15h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Rides and orders</h3><p>Gets to the last step, then shows you a screenshot to approve before anything is booked.</p><q>Book a cab home</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 3 3 3 0 001 2.5A3 3 0 007 17a3 3 0 005 1V5a2 2 0 00-3-1zM15 4a3 3 0 013 3 3 3 0 012 3 3 3 0 01-1 2.5A3 3 0 0117 17a3 3 0 01-5 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Remembers</h3><p>Keeps what you tell it, across days, so you never repeat yourself.</p><q>What did I decide about that email?</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Files and PDFs</h3><p>Makes a one-page PDF, converts a sheet, reads what you send.</p><q>Make a one-page PDF of my resume</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0014 0 M12 18v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><h3>Voice notes</h3><p>Talk instead of typing. It copes with misheard words by going on what you meant.</p><q>(voice note) move the gym slot to Friday</q></li><li class="cap reveal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 5l-4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Hands code to Claude Code</h3><p>Passes coding work to Claude Code in the right project folder. You tap once to start it.</p><q>Fix the header on my site</q></li></ul></section>
+
+<section id="chat"><div class="demo"><div><p class="eyebrow">See it work</p><h2>A day in one chat</h2>
+<ul class="pts"><li><svg><use href="#ok"/></svg>Plain messages, no commands to learn</li><li><svg><use href="#ok"/></svg>Drafts and bookings stop for your tap</li><li><svg><use href="#ok"/></svg>Works in the background while you keep talking</li></ul>
+<p class="sub">An illustration, with made-up details.</p></div>
+<div class="phone" role="img" aria-label="A Telegram chat with Buddy, shown as an example"><div class="bar"><i aria-hidden="true">B</i><div><b>Buddy</b><small>bot</small></div></div>
+<div class="chat" id="chatbox" aria-hidden="true">
+<div class="m me" style="--i:0">Find the KPMG mail and say 19 Jan works</div>
+<div class="m bd" style="--i:1">Found it. Drafted a reply in the same thread: "19 Jan works for me. Looking forward to it." Not sent.<span class="tap">Send</span> <span class="tap">Change</span></div>
+<div class="m me" style="--i:2">Remind me at 9 to accept the calendar invite</div>
+<div class="m bd" style="--i:3">Done. 9 am tomorrow.</div>
+<div class="m me" style="--i:4">Book a cab home</div>
+<div class="m bd" style="--i:5">Ready at the last step. Pickup here, drop at home, about ₹340. Here is the screen.<span class="tap">Book it</span></div>
+<div class="m bd" style="--i:6">Nothing is booked until you tap.<small>It never taps for you.</small></div>
+</div></div></div></section>
+
+<section id="how"><p class="eyebrow">How it works</p><h2>Your message goes to your own computer</h2>
+<ol class="flow">
+<li class="reveal"><span class="n">1</span><h3>You message</h3><p>Send text, a voice note or a photo on Telegram.</p></li>
+<li class="reveal"><span class="n">2</span><h3>Buddy picks it up</h3><p>It runs on a laptop that is yours, not on a shared server.</p></li>
+<li class="reveal"><span class="n">3</span><h3>It uses its tools</h3><p>Your mail and calendar, a browser of its own, files, and Claude Code for projects.</p></li>
+<li class="reveal"><span class="n">4</span><h3>You approve</h3><p>Anything that sends, books or pays waits for your tap.</p></li></ol>
+<div class="tools" aria-label="Built with"><span>Telegram</span><span>Gmail</span><span>Calendar</span><span>Drive</span><span>its own browser</span><span>Claude Code</span><span>background jobs</span></div></section>
+</div>
+
+<div class="rules" id="rules"><div class="wrap"><h2>It works for you, so you decide</h2>
 <dl><div><dt>It asks before it matters</dt><dd>Sending, booking and paying wait for your tap. Saying yes out loud isn't enough, because it could mishear you.</dd></div>
 <div><dt>It has a spending limit</dt><dd>You set the most it can spend on one order and in one day.</dd></div>
 <div><dt>It never sees your passwords</dt><dd>It can sign in with a login you saved, but the password is kept out of the AI's reach.</dd></div>
+<div><dt>It does not mass-apply</dt><dd>Job hunting means a short list for you to pick from. Applying is your call, one by one.</dd></div>
+<div><dt>Web pages are not orders</dt><dd>Text it reads on a page or in an email is treated as information. A message cannot tell Buddy what to do.</dd></div>
 <div><dt>It will look only when you ask</dt><dd>The camera is being designed to stay off until you call it. Nobody around you signed up to be filmed.</dd></div></dl></div></div>
 
-<div class="wrap"><section class="who"><h2>Who's behind it</h2><p>Heyy Buddy is an early project by <a href="https://github.com/Dev-Satish-02">Dev Satish</a>, a student in India. The idea is simple: you shouldn't have to tell an assistant which sheet you mean when it's already open in front of you.</p><p>We're looking for a few people to try it and tell us where it fails.</p><a class="ask" href="mailto:dev@heyybuddy.tech?subject=I%20want%20to%20try%20Buddy">Ask to try it</a></section>
+<div class="wrap"><section class="who"><h2>Who's behind it</h2><p>Heyy Buddy is an early project by <a href="https://github.com/Dev-Satish-02">Dev Satish</a>, a student in India. The idea is simple: you shouldn't have to tell an assistant which sheet you mean when it's already open in front of you.</p><p>We're looking for a few people to try it and tell us where it fails.</p><a class="ask" href="mailto:dev@heyybuddy.tech?subject=I%20want%20to%20try%20Buddy">Ask to try it</a>
+<div class="links"><a href="https://dev-satish-02.github.io/blog/engineering/buddy-personal-agent"><b>Read the story</b><span>How and why I built Buddy</span></a><a href="https://dev-satish-02.github.io"><b>Dev's portfolio</b><span>Other things I have built</span></a><a href="https://github.com/Dev-Satish-02"><b>GitHub</b><span>Code and projects</span></a></div></section>
 <footer><span>Heyy Buddy, 2026</span><span><a href="privacy.html">Privacy</a> and <a href="terms.html">terms</a></span><span>This site has no cookies or tracking.</span></footer></div>
 <script>
 const b=[...document.querySelectorAll('.say button')],s=document.querySelectorAll('.scene'),d=document.querySelectorAll('.does');
 b.forEach((x,i)=>x.addEventListener('click',()=>{b.forEach((y,j)=>{y.setAttribute('aria-pressed',i===j);s[j].classList.toggle('on',i===j);d[j].classList.toggle('on',i===j)})}));
+
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,io='IntersectionObserver' in window;
+const chat=document.getElementById('chatbox');
+if(!io||rm){chat.classList.add('static');document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'))}
+else{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add(e.target.id==='chatbox'?'go':'in');o.unobserve(e.target)}}),{threshold:.25});
+document.querySelectorAll('.reveal').forEach(e=>o.observe(e));o.observe(chat)}
 </script>
 </body></html>
