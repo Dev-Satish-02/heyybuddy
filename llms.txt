@@ -1,0 +1,41 @@
+# Heyy Buddy
+
+> Heyy Buddy (also written Heybuddy or Hey Buddy) is a personal AI assistant that does the work, not just the talking. You ask out loud or in a message, and Buddy finds, books, replies, fills in forms and follows up. It asks before it sends a message, submits a form, books, orders, shares a file or deletes anything. It is in private testing; the waitlist is open. Founded in 2026 in Mumbai, India, by Dev Satish.
+
+## What Buddy does
+
+- Work: sorts mail that matters, drafts replies in the user's voice, schedules meetings, reads documents and finds answers with sources.
+- Travel: compares tickets, fills in bookings with the user's details, handles check-in and tells the user what a delay changes.
+- Home: reorders what is running low, warns before bills and free trials renew, finds someone for repairs, suggests dinner from what is at home.
+- People: remembers birthdays and anniversaries, helps plan get-togethers, reminds the user of follow-ups.
+
+## Who it is for
+
+Anyone with more small jobs than time: people who run a team, a business or a household.
+
+## Status and access
+
+- In private testing. The waitlist is open: https://heyybuddy.tech/waitlist.html
+- Buddy on glasses is in development: a small clip for glasses the user already owns, with a camera, microphone and speaker. https://heyybuddy.tech/glasses.html
+- Monthly plans are planned at launch. No ads, and the company says it does not sell user information.
+
+## Safety
+
+- The user decides. Buddy asks before anything that sends, submits, books, orders, shares or deletes.
+- Buddy does not store bank logins or type payment PINs, and does not show the AI passwords.
+- Details: https://heyybuddy.tech/security.html
+
+## Pages
+
+- Home: https://heyybuddy.tech/
+- What Buddy does: https://heyybuddy.tech/product.html
+- Buddy on glasses: https://heyybuddy.tech/glasses.html
+- Security: https://heyybuddy.tech/security.html
+- Company: https://heyybuddy.tech/company.html
+- Questions: https://heyybuddy.tech/questions.html
+- Privacy: https://heyybuddy.tech/privacy.html
+- Terms: https://heyybuddy.tech/terms.html
+
+## Contact
+
+- dev@heyybuddy.tech
