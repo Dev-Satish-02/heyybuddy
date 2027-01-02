@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d1mNvHcsezjCm+xtP8JNtp3UX2PbBG9t067VNprRDDQ='; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f1f2ef">
+<title>Save a login | Heyy Buddy</title>
+<style>
+@font-face{font-family:"Mona Sans";src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font:400 17px/1.5 "Mona Sans",system-ui,sans-serif;color:#210c04;background:#f1f2ef;padding:28px 20px 40px}
+main{max-width:440px;margin:auto}
+h1{font-size:44px;font-weight:420;font-stretch:75%;letter-spacing:-.028em;line-height:.95;margin-bottom:12px;overflow-wrap:anywhere}
+p{text-wrap:pretty}.soft{color:#66554d}
+label{display:block;font-weight:600;margin:20px 0 6px}
+input{font:inherit;color:inherit;width:100%;min-height:52px;padding:0 14px;border:1.5px solid #210c04;border-radius:10px;background:#fff}
+input[type=file]{padding:12px 14px;min-height:56px}
+.row{position:relative}.row input{padding-right:76px}
+.row button{position:absolute;right:4px;top:4px;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;font:inherit;font-weight:600;color:inherit;cursor:pointer}
+.go{display:block;width:100%;min-height:54px;margin-top:24px;border:0;border-radius:10px;background:#f9500f;color:#210c04;font:inherit;font-weight:600;cursor:pointer}
+.go:disabled{opacity:.5}
+:focus-visible{outline:3px solid #210c04;outline-offset:2px}
+#say{margin-top:16px;font-weight:600;min-height:1.5em}.fine{margin-top:20px;font-size:15px}ol{padding-left:1.3em;margin:16px 0}li{margin:6px 0}
+</style></head><body><main>
+<section id="old" hidden><h1>Open this from Buddy</h1><p>This page only works from a button Buddy sends you. In Telegram, send Buddy <b>/vault</b>.</p></section>
+<form id="one" hidden>
+<h1 id="title">Save a login</h1><p class="soft">Buddy signs in with it by itself, only on this site.</p>
+<div id="where"><label for="site">Website</label><input id="site" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="example.com"></div>
+<label for="user">Email, phone or username</label><input id="user" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
+<label for="word">Password</label><div class="row"><input id="word" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><button type="button" id="show">Show</button></div>
+<button class="go">Lock and send to Buddy</button></form>
+<form id="many" hidden>
+<h1>Bring all your logins</h1>
+<ol><li>In Chrome, open <b>passwords.google.com</b>, then Settings, then Export. Other password managers: export as CSV.</li><li>Choose that file here. It stays on this device.</li><li>Send Buddy the locked file you get.</li></ol>
+<label for="file">Your exported file</label><input id="file" type="file" accept=".csv,text/csv">
+<button class="go">Lock the file</button>
+<p class="fine soft">Banks, payment apps and Google are left out. Delete the exported file afterwards.</p></form>
+<p id="say" role="status"></p>
+<p class="fine soft" id="how" hidden>It's locked on this device with a key only your own Buddy can open. This website and Telegram never see it, and neither does the AI.</p>
+</main><script>const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),k=q.get('k')||'',s=q.get('s')||'';
+const b64=u=>{let t='';new Uint8Array(u).forEach(c=>t+=String.fromCharCode(c));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const raw=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const enc=new TextEncoder(),info=enc.encode('buddy vault v1');
+async function lock(what){
+  const curve={name:'ECDH',namedCurve:'P-256'},c=crypto.subtle;
+  const theirs=await c.importKey('raw',raw(k),curve,false,[]),mine=await c.generateKey(curve,false,['deriveBits']);
+  const e=new Uint8Array(await c.exportKey('raw',mine.publicKey));
+  const shared=await c.importKey('raw',await c.deriveBits({name:'ECDH',public:theirs},mine.privateKey,256),'HKDF',false,['deriveKey']);
+  const key=await c.deriveKey({name:'HKDF',hash:'SHA-256',salt:e,info},shared,{name:'AES-GCM',length:256},false,['encrypt']);
+  const n=crypto.getRandomValues(new Uint8Array(12));
+  const out=await c.encrypt({name:'AES-GCM',iv:n,additionalData:info},key,enc.encode(JSON.stringify(what)));
+  return JSON.stringify({v:1,e:b64(e),n:b64(n),c:b64(out)});
+}
+function tell(type,data){     // how Telegram listens to a page it opened
+  const words=JSON.stringify(data);
+  if(window.TelegramWebviewProxy)return TelegramWebviewProxy.postEvent(type,words),true;
+  if(window.external&&'notify'in window.external)return window.external.notify(JSON.stringify({eventType:type,eventData:data})),true;
+  if(window.parent!==window)return window.parent.postMessage(JSON.stringify({eventType:type,eventData:data}),'*'),true;
+  return false;
+}
+async function file(text){
+  const f=new File([text],'logins.buddy',{type:'application/octet-stream'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();
+  $('say').textContent='Done. Now send the file logins.buddy to Buddy in Telegram.';
+}
+const say=t=>{$('say').textContent=t};
+if(!/^[\w-]{87}$/.test(k)||!window.crypto||!crypto.subtle)$('old').hidden=false;
+else{
+  $('how').hidden=false;
+  if(q.get('m')){
+    document.title='Bring your logins | Heyy Buddy';$('many').hidden=false;
+  }else{
+    $('one').hidden=false;
+    if(/^[a-z0-9.-]+\.[a-z0-9-]+$/.test(s)){$('title').textContent=s;$('where').hidden=true;$('site').value=s}
+  }
+  tell('web_app_ready',{});tell('web_app_expand',{});
+}
+$('show').onclick=()=>{const w=$('word'),on=w.type==='password';w.type=on?'text':'password';$('show').textContent=on?'Hide':'Show'};
+$('one').onsubmit=async ev=>{
+  ev.preventDefault();
+  const site=$('site').value.trim(),user=$('user').value.trim(),password=$('word').value;
+  if(!/[^\s.]\.[^\s.]/.test(site))return say('Type the website, like example.com.');
+  if(!user||!password)return say('Fill in both boxes.');
+  const b=$('one').querySelector('.go');b.disabled=true;
+  try{
+    const out=await lock({site,user,password});$('word').value='';
+    if(tell('web_app_data_send',{data:out}))say('Sent. You can close this.');else await file(out);
+  }catch(e){say('That didn’t work. Ask Buddy for a new button with /vault.')}
+  b.disabled=false;
+};
+$('many').onsubmit=async ev=>{
+  ev.preventDefault();
+  const f=$('file').files[0];
+  if(!f)return say('Choose your exported file first.');
+  if(f.size>2e6)return say('That file is too big to be a list of passwords.');
+  try{
+    const csv=await f.text(),head=csv.split('\n')[0].toLowerCase();
+    if(!head.includes('password'))return say('That isn’t a list of passwords. Export it again as CSV.');
+    await file(await lock({csv}));$('many').reset();
+  }catch(e){say('That didn’t work. Ask Buddy for a new link with /vault.')}
+};</script></body></html>
